@@ -5,14 +5,11 @@
 **Predict subscriber churn before it happens — from Kaggle training to a live Telecom Retention Dashboard.**
 
 <p>
-  <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/LightGBM-0.85_ROC--AUC-02569B?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=for-the-badge&logo=fastapi&logoColor=white" />
-  <img src="https://img.shields.io/badge/SHAP-Explainable_AI-7C3AED?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
-  <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge" />
+  <a href="https://telcopulse-churn.onrender.com">🚀 Live Demo</a> ·
+  <a href="https://github.com/arpitvaishy/telecom-churn-intelligence/blob/main/telecom-churn(1).ipynb">📓 Training Notebook</a> ·
+  <a href="#-api-usage">⚡ API Usage</a> ·
+  <a href="#-system-architecture">🧠 Architecture</a>
 </p>
-
 [🚀 Live Demo](https://telcopulse-churn.onrender.com) · [📓 Training Notebook](./telecom-churn(1).ipynb) · [⚡ API Docs](#api-usage) · [🧠 Architecture](#-system-architecture)
 
 </div>
