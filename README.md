@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge" />
 </p>
 
-[🚀 Live Demo](#) · [📓 Training Notebook](./telecom-churn(1).ipynb) · [⚡ API Docs](#api-usage) · [🧠 Architecture](#-system-architecture)
+[🚀 Live Demo](https://telcopulse-churn.onrender.com) · [📓 Training Notebook](./telecom-churn(1).ipynb) · [⚡ API Docs](#api-usage) · [🧠 Architecture](#-system-architecture)
 
 </div>
 
