@@ -8,7 +8,7 @@
   <a href="https://telcopulse-churn.onrender.com">
     <img src="https://img.shields.io/badge/Live_Demo-Online-10B981?style=for-the-badge&logo=render&logoColor=white" />
   </a>
-  <a href="https://github.com/arpitvaishy/telecom-churn-intelligence/blob/main/telecom-churn(1).ipynb">
+  <a href="https://github.com/arpitvaishy/telecom-churn-intelligence/blob/main/telecom-churn.ipynb">
     <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" />
   </a>
   <a href="#-model-benchmark">
@@ -30,7 +30,7 @@
 
 <p>
   <a href="https://telcopulse-churn.onrender.com">🚀 Live Demo</a> ·
-  <a href="https://github.com/arpitvaishy/telecom-churn-intelligence/blob/main/telecom-churn(1).ipynb">📓 Training Notebook</a> ·
+  <a href="https://github.com/arpitvaishy/telecom-churn-intelligence/blob/main/telecom-churn.ipynb">📓 Training Notebook</a> ·
   <a href="#-api-usage">⚡ API Docs</a> ·
   <a href="#-system-architecture">🧠 Architecture</a>
 </p>
@@ -104,7 +104,7 @@ telecom-churn-intelligence/
 ├── Dockerfile               # 🐳 Container build for Render / HF Spaces
 ├── requirements.txt         # 📦 Python dependencies
 ├── lgbm_churn.pkl           # 🧠 Trained scikit-learn + LightGBM pipeline
-├── telecom-churn(1).ipynb   # 📓 EDA, 5-Fold CV, SHAP & training notebook
+├── telecom-churn.ipynb   # 📓 EDA, 5-Fold CV, SHAP & training notebook
 └── static/
     └── index.html           # 🎨 Telecom Retention Dashboard UI (Tailwind CSS)
 ```
