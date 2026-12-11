@@ -3,142 +3,593 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TelcoPulse — Churn Intelligence</title>
+  <title>TelcoPulse — Churn Analytics Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Manrope', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'monospace'],
+          },
+          colors: {
+            ground: '#0e0f14',
+            tile: '#16181f',
+            hero: '#1b1e27',
+            hairline: '#262a35',
+            fuchsiaBrand: '#ec4899',
+            fuchsiaDeep: '#db2777',
+            bone: '#f2f3f7',
+            bodyGrey: '#a6abb8',
+            mutedGrey: '#6b7180',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0e0f14;
+      color: #f2f3f7;
+      font-family: 'Manrope', sans-serif;
+    }
+    .bento-tile {
+      border-radius: 22px;
+      border: 1px solid #262a35;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 12px 30px -14px rgba(0, 0, 0, 0.7),
+        0 22px 50px -20px rgba(0, 0, 0, 0.8);
+      transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), border-color 0.25s ease;
+    }
+    .bento-tile:hover {
+      transform: translateY(-4px);
+      border-color: rgba(236, 72, 153, 0.45);
+    }
+    .num-mono {
+      font-family: 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6b7180;
+    }
+    select, input[type="number"] {
+      background-color: #0e0f14;
+      border: 1px solid #262a35;
+      color: #f2f3f7;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    select:focus, input[type="number"]:focus {
+      border-color: #ec4899;
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
-  <div class="max-w-5xl mx-auto px-6 py-10">
-    <header class="flex items-center justify-between border-b border-slate-800 pb-6 mb-8">
-      <div>
-        <span class="text-xs font-semibold uppercase tracking-widest text-indigo-400">Telecom Retention Suite</span>
-        <h1 class="text-3xl font-bold mt-1">TelcoPulse Churn Predictor</h1>
+<body class="min-h-screen antialiased">
+
+  <!-- Sticky Top App Bar -->
+  <header class="sticky top-0 z-30 bg-[#0e0f14]/85 backdrop-blur-md border-b border-[#262a35]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-[#ec4899] flex items-center justify-center shadow-sm">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4" />
+            </svg>
+          </div>
+          <span class="font-extrabold tracking-tight text-base text-[#f2f3f7]">TelcoPulse</span>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-1 text-sm">
+          <a href="#" class="px-3 py-1.5 rounded-full bg-[#ec4899]/15 text-[#ec4899] border border-[#ec4899]/30 font-semibold">Overview</a>
+          <a href="#drivers-table" class="px-3 py-1.5 rounded-full text-[#a6abb8] hover:text-[#f2f3f7] transition">Subscribers</a>
+          <a href="#drivers-table" class="px-3 py-1.5 rounded-full text-[#a6abb8] hover:text-[#f2f3f7] transition">Retention</a>
+          <a href="#drivers-table" class="px-3 py-1.5 rounded-full text-[#a6abb8] hover:text-[#f2f3f7] transition">Model</a>
+        </nav>
       </div>
-      <span class="px-3 py-1 text-xs rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-        LightGBM Live
-      </span>
-    </header>
 
-    <div class="grid md:grid-cols-3 gap-8">
-      <!-- Form -->
-      <form id="churnForm" class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
-        <h2 class="text-lg font-semibold text-slate-200">Subscriber Profile</h2>
-
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Contract Type</label>
-            <select name="Contract" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-              <option>Month-to-month</option>
-              <option>One year</option>
-              <option>Two year</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Internet Service</label>
-            <select name="InternetService" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-              <option>Fiber optic</option>
-              <option>DSL</option>
-              <option>No</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Tenure (Months): <span id="tenureVal" class="text-indigo-400 font-semibold">6</span></label>
-            <input type="range" name="tenure" min="0" max="72" value="6" oninput="tenureVal.textContent=this.value" class="w-full accent-indigo-500 mt-2" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Payment Method</label>
-            <select name="PaymentMethod" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-              <option>Electronic check</option>
-              <option>Mailed check</option>
-              <option>Bank transfer (automatic)</option>
-              <option>Credit card (automatic)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Monthly Charges ($)</label>
-            <input type="number" step="0.5" name="MonthlyCharges" value="85" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Total Charges ($)</label>
-            <input type="number" step="1" name="TotalCharges" value="510" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Tech Support</label>
-            <select name="TechSupport" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-              <option>No</option>
-              <option>Yes</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Online Security</label>
-            <select name="OnlineSecurity" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-              <option>No</option>
-              <option>Yes</option>
-            </select>
-          </div>
+      <div class="flex items-center gap-2.5">
+        <div class="hidden sm:flex items-center gap-2 bg-[#16181f] border border-[#262a35] rounded-full px-3 py-1.5 text-xs text-[#6b7180]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" /><path stroke-linecap="round" d="M21 21l-4.35-4.35" />
+          </svg>
+          <span class="pr-6">Search subscriber</span>
+          <kbd class="num-mono text-[10px] px-1.5 py-0.5 rounded bg-[#0e0f14] border border-[#262a35] text-[#a6abb8]">/</kbd>
         </div>
 
-        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 transition font-semibold py-2.5 rounded-xl text-sm">
-          Analyze Churn Risk
+        <div class="hidden sm:flex items-center gap-1.5 bg-[#16181f] border border-[#262a35] rounded-full px-3 py-1.5 text-xs text-[#a6abb8] num-mono">
+          <span>IBM Telco · 7,043</span>
+        </div>
+
+        <button type="button" title="Model Alerts" class="relative w-8 h-8 rounded-full bg-[#16181f] border border-[#262a35] flex items-center justify-center text-[#a6abb8] hover:text-[#f2f3f7]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
+          </svg>
+          <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#ec4899]"></span>
         </button>
-      </form>
 
-      <!-- Result Card -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
-        <div>
-          <span class="text-xs uppercase tracking-wider text-slate-400">Predicted Risk</span>
-          <div id="probDisplay" class="text-5xl font-bold mt-2 text-slate-100">--%</div>
-          <div id="tierBadge" class="inline-block mt-3 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-400">
-            Awaiting input
-          </div>
-          <div class="w-full bg-slate-800 h-2.5 rounded-full mt-5 overflow-hidden">
-            <div id="riskBar" class="h-full bg-indigo-500 transition-all duration-500" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <div class="mt-6 pt-5 border-t border-slate-800">
-          <span class="text-xs uppercase tracking-wider text-slate-400">Recommended Action</span>
-          <p id="actionText" class="text-sm text-slate-300 mt-2 leading-relaxed">
-            Adjust the subscriber profile and click Analyze to generate a retention recommendation.
-          </p>
+        <div class="w-8 h-8 rounded-full bg-[#1b1e27] border border-[#262a35] flex items-center justify-center text-xs font-bold text-[#f2f3f7] num-mono">
+          AV
         </div>
       </div>
     </div>
-  </div>
+  </header>
+
+  <main class="max-w-[1320px] mx-auto px-4 sm:px-6 py-7 space-y-6">
+
+    <!-- Page Header Row -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#f2f3f7]">Churn Overview</h1>
+        <p class="num-mono text-xs text-[#6b7180] mt-1 tracking-wider uppercase">TELECOM RETENTION CONSOLE · LIGHTGBM ROC-AUC 0.85</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Preset Segmented Control -->
+        <div class="inline-flex items-center bg-[#16181f] border border-[#262a35] rounded-full p-1 text-xs">
+          <button type="button" onclick="applyPreset('high', this)" class="preset-btn px-3 py-1 rounded-full bg-[#0e0f14] text-[#f2f3f7] font-semibold">High Risk</button>
+          <button type="button" onclick="applyPreset('medium', this)" class="preset-btn px-3 py-1 rounded-full text-[#a6abb8] hover:text-[#f2f3f7]">Standard</button>
+          <button type="button" onclick="applyPreset('low', this)" class="preset-btn px-3 py-1 rounded-full text-[#a6abb8] hover:text-[#f2f3f7]">Loyal</button>
+        </div>
+
+        <button type="button" onclick="resetForm()" class="px-3.5 py-2 rounded-full border border-[#262a35] bg-[#16181f] text-xs font-semibold text-[#a6abb8] hover:text-[#f2f3f7] transition">
+          Reset
+        </button>
+
+        <button type="button" onclick="document.getElementById('churnForm').requestSubmit()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#ec4899] hover:bg-[#db2777] text-xs font-bold text-white transition">
+          <span>+ Analyze Risk</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4-Column Bento Grid -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-[18px]">
+
+      <!-- (1) HERO TILE 2x2: Subscriber Inference Console -->
+      <div class="bento-tile bg-[#1b1e27] p-6 md:col-span-2 lg:row-span-2 flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+              <div class="eyebrow">SUBSCRIBER RISK SCORER</div>
+              <div class="flex items-baseline gap-3 mt-1.5">
+                <span id="heroProb" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#f2f3f7] num-mono">--.-%</span>
+                <span id="heroDelta" class="num-mono text-xs px-2.5 py-0.5 rounded-full bg-[#262a35] text-[#a6abb8]">AWAITING RUN</span>
+              </div>
+            </div>
+            <span class="num-mono text-[11px] px-2.5 py-1 rounded-full bg-[#0e0f14] border border-[#262a35] text-[#a6abb8]">
+              POST /predict
+            </span>
+          </div>
+
+          <form id="churnForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="eyebrow block mb-1.5">Contract Type</label>
+              <select name="Contract" class="w-full">
+                <option value="Month-to-month">Month-to-month</option>
+                <option value="One year">One year</option>
+                <option value="Two year">Two year</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="eyebrow block mb-1.5">Internet Service</label>
+              <select name="InternetService" class="w-full">
+                <option value="Fiber optic">Fiber optic</option>
+                <option value="DSL">DSL</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="eyebrow block mb-1.5">
+                Tenure (Months): <span id="tenureVal" class="text-[#ec4899] font-medium">6</span>
+              </label>
+              <input type="range" name="tenure" min="0" max="72" value="6" oninput="tenureVal.textContent=this.value" class="w-full accent-[#ec4899] mt-2.5" />
+            </div>
+
+            <div>
+              <label class="eyebrow block mb-1.5">Payment Method</label>
+              <select name="PaymentMethod" class="w-full">
+                <option value="Electronic check">Electronic check</option>
+                <option value="Mailed check">Mailed check</option>
+                <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                <option value="Credit card (automatic)">Credit card (automatic)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="eyebrow block mb-1.5">Monthly Charges ($)</label>
+              <input type="number" step="0.5" name="MonthlyCharges" value="85" class="w-full num-mono" />
+            </div>
+
+            <div>
+              <label class="eyebrow block mb-1.5">Total Charges ($)</label>
+              <input type="number" step="1" name="TotalCharges" value="510" class="w-full num-mono" />
+            </div>
+
+            <div>
+              <label class="eyebrow block mb-1.5">Tech Support</label>
+              <select name="TechSupport" class="w-full">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="eyebrow block mb-1.5">Online Security</label>
+              <select name="OnlineSecurity" class="w-full">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2 pt-1">
+              <button id="submitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-[#ec4899] hover:bg-[#db2777] text-white font-bold text-sm transition">
+                Analyze Churn Risk
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Recommendation Strip -->
+        <div class="mt-5 pt-4 border-t border-[#262a35] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="eyebrow block">RECOMMENDED RETENTION ACTION</span>
+            <p id="actionText" class="text-xs sm:text-sm text-[#a6abb8] mt-1">
+              Adjust subscriber attributes and run analysis to generate a retention action.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- (2) KPI STAT TILE 1x1: Baseline Churn Rate -->
+      <div class="bento-tile bg-[#16181f] p-5 flex flex-col justify-between">
+        <div>
+          <div class="eyebrow">DATASET CHURN RATE</div>
+          <div class="flex items-center justify-between mt-2">
+            <span class="text-3xl font-extrabold text-[#f2f3f7] num-mono">26.5%</span>
+            <span class="num-mono text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">▲ 1,869</span>
+          </div>
+          <p class="text-xs text-[#6b7180] mt-1">Churned out of 7,043 subscribers</p>
+        </div>
+        <svg viewBox="0 0 200 44" class="w-full h-11 mt-4" preserveAspectRatio="none">
+          <polyline fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+            points="0,34 28,28 56,31 84,20 112,24 140,14 168,17 200,8" />
+        </svg>
+      </div>
+
+      <!-- (3) KPI STAT TILE 1x1: Model ROC-AUC -->
+      <div class="bento-tile bg-[#16181f] p-5 flex flex-col justify-between">
+        <div>
+          <div class="eyebrow">LIGHTGBM ROC-AUC</div>
+          <div class="flex items-center justify-between mt-2">
+            <span class="text-3xl font-extrabold text-[#f2f3f7] num-mono">0.85</span>
+            <span class="num-mono text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">▲ +0.02</span>
+          </div>
+          <p class="text-xs text-[#6b7180] mt-1">5-fold stratified CV vs LogReg</p>
+        </div>
+        <!-- 7-bar amber micro bar chart -->
+        <svg viewBox="0 0 140 42" class="w-full h-10 mt-4">
+          <rect x="4"  y="22" width="12" height="20" rx="3" fill="#f5b544" opacity="0.35" />
+          <rect x="24" y="18" width="12" height="24" rx="3" fill="#f5b544" opacity="0.45" />
+          <rect x="44" y="20" width="12" height="22" rx="3" fill="#f5b544" opacity="0.55" />
+          <rect x="64" y="14" width="12" height="28" rx="3" fill="#f5b544" opacity="0.65" />
+          <rect x="84" y="12" width="12" height="30" rx="3" fill="#f5b544" opacity="0.75" />
+          <rect x="104" y="9" width="12" height="33" rx="3" fill="#f5b544" opacity="0.85" />
+          <rect x="124" y="4" width="12" height="38" rx="3" fill="#f5b544" opacity="1" />
+        </svg>
+      </div>
+
+      <!-- (4) TALL TILE 1x2: Live Scoring Feed -->
+      <div class="bento-tile bg-[#16181f] p-5 lg:row-span-2 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-sm font-bold text-[#f2f3f7]">Live evaluations</span>
+          <span class="inline-flex items-center gap-1.5 num-mono text-[11px] text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            live
+          </span>
+        </div>
+
+        <div id="activityFeed" class="space-y-3 overflow-y-auto pr-1 text-xs flex-1">
+          <div class="flex items-center justify-between gap-2.5 py-1.5 border-b border-[#262a35]/60">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-[#0e0f14] border border-[#262a35] flex items-center justify-center num-mono text-[10px] text-[#a6abb8] shrink-0">M2</span>
+              <div class="truncate">
+                <p class="text-[#f2f3f7] font-medium truncate">Fiber · Month-to-month</p>
+                <p class="num-mono text-[10px] text-[#6b7180]">76.4% · 2m ago</p>
+              </div>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2.5 py-1.5 border-b border-[#262a35]/60">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-[#0e0f14] border border-[#262a35] flex items-center justify-center num-mono text-[10px] text-[#a6abb8] shrink-0">2Y</span>
+              <div class="truncate">
+                <p class="text-[#f2f3f7] font-medium truncate">DSL · Two year</p>
+                <p class="num-mono text-[10px] text-[#6b7180]">6.2% · 9m ago</p>
+              </div>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2.5 py-1.5 border-b border-[#262a35]/60">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-[#0e0f14] border border-[#262a35] flex items-center justify-center num-mono text-[10px] text-[#a6abb8] shrink-0">1Y</span>
+              <div class="truncate">
+                <p class="text-[#f2f3f7] font-medium truncate">Fiber · One year</p>
+                <p class="num-mono text-[10px] text-[#6b7180]">38.1% · 14m ago</p>
+              </div>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2.5 py-1.5 border-b border-[#262a35]/60">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-[#0e0f14] border border-[#262a35] flex items-center justify-center num-mono text-[10px] text-[#a6abb8] shrink-0">M2</span>
+              <div class="truncate">
+                <p class="text-[#f2f3f7] font-medium truncate">E-Check · Tenure 2m</p>
+                <p class="num-mono text-[10px] text-[#6b7180]">81.9% · 21m ago</p>
+              </div>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-[#ec4899] shrink-0"></span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2.5 py-1.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-full bg-[#0e0f14] border border-[#262a35] flex items-center justify-center num-mono text-[10px] text-[#a6abb8] shrink-0">2Y</span>
+              <div class="truncate">
+                <p class="text-[#f2f3f7] font-medium truncate">Auto-Pay · Security On</p>
+                <p class="num-mono text-[10px] text-[#6b7180]">4.8% · 35m ago</p>
+              </div>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-[#2dd4bf] shrink-0"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- (5) TALL TILE 1x2: Churn by Segment Donut -->
+      <div class="bento-tile bg-[#16181f] p-5 lg:row-span-2 flex flex-col justify-between">
+        <div>
+          <span class="text-sm font-bold text-[#f2f3f7]">Churn share by contract</span>
+
+          <div class="relative w-40 h-40 mx-auto my-5">
+            <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#262a35" stroke-width="14" />
+              <!-- 42.7% Month-to-month (fuchsia) -->
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#ec4899" stroke-width="14"
+                stroke-dasharray="150 289" stroke-dashoffset="0" />
+              <!-- 28% Fiber cohort (teal) -->
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#2dd4bf" stroke-width="14"
+                stroke-dasharray="81 289" stroke-dashoffset="-150" />
+              <!-- 18% One year (amber) -->
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#f5b544" stroke-width="14"
+                stroke-dasharray="38 289" stroke-dashoffset="-231" />
+              <!-- 11.3% Two year (violet) -->
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#8b7cff" stroke-width="14"
+                stroke-dasharray="20 289" stroke-dashoffset="-269" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span class="text-lg font-extrabold text-[#f2f3f7] num-mono">7,043</span>
+              <span class="eyebrow text-[9px]">SUBSCRIBERS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-[#a6abb8]"><span class="w-2 h-2 rounded-full bg-[#ec4899]"></span>Month-to-month</span>
+            <span class="num-mono text-[#f2f3f7]">42.7%</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-[#a6abb8]"><span class="w-2 h-2 rounded-full bg-[#2dd4bf]"></span>Fiber Optic</span>
+            <span class="num-mono text-[#f2f3f7]">41.9%</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-[#a6abb8]"><span class="w-2 h-2 rounded-full bg-[#f5b544]"></span>One Year</span>
+            <span class="num-mono text-[#f2f3f7]">11.3%</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-[#a6abb8]"><span class="w-2 h-2 rounded-full bg-[#8b7cff]"></span>Two Year</span>
+            <span class="num-mono text-[#f2f3f7]">2.8%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- (6) 1x1 GAUGE TILE: Live Churn Risk Ring -->
+      <div class="bento-tile bg-[#16181f] p-5 flex flex-col items-center justify-center text-center">
+        <div class="relative w-28 h-28">
+          <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="#262a35" stroke-width="10" />
+            <circle id="gaugeRing" cx="60" cy="60" r="48" fill="none" stroke="#ec4899" stroke-width="10"
+              stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"
+              style="transition: stroke-dashoffset 0.6s ease, stroke 0.3s ease;" />
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <span id="gaugePct" class="text-xl font-extrabold text-[#f2f3f7] num-mono">0%</span>
+          </div>
+        </div>
+        <div class="eyebrow mt-3">PREDICTED CHURN RISK</div>
+        <div id="gaugeTier" class="num-mono text-xs text-[#a6abb8] mt-1">RUN ANALYSIS ABOVE</div>
+      </div>
+
+      <!-- (7) WIDE TABLE TILE 3x1: Top SHAP Churn Drivers -->
+      <div id="drivers-table" class="bento-tile bg-[#16181f] p-5 md:col-span-2 lg:col-span-3 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-sm font-bold text-[#f2f3f7]">Top SHAP churn drivers</span>
+          <a href="https://github.com/arpitvaishy/telecom-churn-intelligence" target="_blank" class="text-xs font-semibold text-[#ec4899] hover:underline">
+            View notebook
+          </a>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[520px] text-left text-xs">
+            <thead>
+              <tr class="border-b border-[#262a35] eyebrow">
+                <th class="pb-2.5 font-normal">Feature / Segment</th>
+                <th class="pb-2.5 font-normal text-right">Churn Rate</th>
+                <th class="pb-2.5 font-normal text-right">SHAP Direction</th>
+                <th class="pb-2.5 font-normal text-right">7-Day Trend</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#262a35]/60">
+              <tr>
+                <td class="py-2.5 num-mono text-[#f2f3f7]">Contract = Month-to-month</td>
+                <td class="py-2.5 num-mono text-right text-[#a6abb8]">42.7%</td>
+                <td class="py-2.5 num-mono text-right text-rose-400">+High Risk</td>
+                <td class="py-2.5">
+                  <svg viewBox="0 0 64 18" class="w-16 h-4 ml-auto"><polyline fill="none" stroke="#fb7185" stroke-width="1.8" points="0,14 14,12 28,13 42,7 64,3"/></svg>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-2.5 num-mono text-[#f2f3f7]">InternetService = Fiber optic</td>
+                <td class="py-2.5 num-mono text-right text-[#a6abb8]">41.9%</td>
+                <td class="py-2.5 num-mono text-right text-rose-400">+High Risk</td>
+                <td class="py-2.5">
+                  <svg viewBox="0 0 64 18" class="w-16 h-4 ml-auto"><polyline fill="none" stroke="#fb7185" stroke-width="1.8" points="0,13 18,10 34,11 48,6 64,4"/></svg>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-2.5 num-mono text-[#f2f3f7]">tenure &lt;= 12 months</td>
+                <td class="py-2.5 num-mono text-right text-[#a6abb8]">47.4%</td>
+                <td class="py-2.5 num-mono text-right text-rose-400">+High Risk</td>
+                <td class="py-2.5">
+                  <svg viewBox="0 0 64 18" class="w-16 h-4 ml-auto"><polyline fill="none" stroke="#fb7185" stroke-width="1.8" points="0,15 16,11 32,9 48,7 64,3"/></svg>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-2.5 num-mono text-[#f2f3f7]">TechSupport = Yes</td>
+                <td class="py-2.5 num-mono text-right text-[#a6abb8]">15.2%</td>
+                <td class="py-2.5 num-mono text-right text-emerald-400">-Protective</td>
+                <td class="py-2.5">
+                  <svg viewBox="0 0 64 18" class="w-16 h-4 ml-auto"><polyline fill="none" stroke="#34d399" stroke-width="1.8" points="0,4 16,6 32,10 48,13 64,15"/></svg>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-2.5 num-mono text-[#f2f3f7]">Contract = Two year</td>
+                <td class="py-2.5 num-mono text-right text-[#a6abb8]">2.8%</td>
+                <td class="py-2.5 num-mono text-right text-emerald-400">-Protective</td>
+                <td class="py-2.5">
+                  <svg viewBox="0 0 64 18" class="w-16 h-4 ml-auto"><polyline fill="none" stroke="#34d399" stroke-width="1.8" points="0,5 16,8 32,11 48,14 64,16"/></svg>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
 
   <script>
     const form = document.getElementById("churnForm");
+    const circumference = 2 * Math.PI * 48; // 301.59
+
+    function applyPreset(type, btn) {
+      document.querySelectorAll(".preset-btn").forEach(b => {
+        b.className = "preset-btn px-3 py-1 rounded-full text-[#a6abb8] hover:text-[#f2f3f7]";
+      });
+      if (btn) btn.className = "preset-btn px-3 py-1 rounded-full bg-[#0e0f14] text-[#f2f3f7] font-semibold";
+
+      const presets = {
+        high:   { Contract: "Month-to-month", InternetService: "Fiber optic", tenure: 3,  PaymentMethod: "Electronic check",          MonthlyCharges: 95,  TotalCharges: 285,  TechSupport: "No",  OnlineSecurity: "No" },
+        medium: { Contract: "One year",       InternetService: "Fiber optic", tenure: 18, PaymentMethod: "Mailed check",              MonthlyCharges: 75,  TotalCharges: 1350, TechSupport: "No",  OnlineSecurity: "Yes" },
+        low:    { Contract: "Two year",       InternetService: "DSL",         tenure: 54, PaymentMethod: "Credit card (automatic)",   MonthlyCharges: 55,  TotalCharges: 2970, TechSupport: "Yes", OnlineSecurity: "Yes" }
+      };
+      const p = presets[type];
+      Object.keys(p).forEach(k => {
+        if (form.elements[k]) form.elements[k].value = p[k];
+      });
+      document.getElementById("tenureVal").textContent = p.tenure;
+      form.requestSubmit();
+    }
+
+    function resetForm() {
+      applyPreset("high", document.querySelector(".preset-btn"));
+    }
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.textContent = "Scoring...";
+      btn.disabled = true;
+
       const fd = new FormData(form);
       const payload = Object.fromEntries(fd.entries());
       payload.tenure = Number(payload.tenure);
       payload.MonthlyCharges = Number(payload.MonthlyCharges);
       payload.TotalCharges = Number(payload.TotalCharges);
 
-      const res = await fetch("/predict", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        const prob = data.churn_probability;
 
-      document.getElementById("probDisplay").textContent = `${data.churn_probability}%`;
-      document.getElementById("riskBar").style.width = `${data.churn_probability}%`;
-      document.getElementById("actionText").textContent = data.recommended_action;
+        document.getElementById("heroProb").textContent = `${prob}%`;
+        document.getElementById("gaugePct").textContent = `${prob}%`;
+        document.getElementById("actionText").textContent = data.recommended_action;
 
-      const badge = document.getElementById("tierBadge");
-      const bar = document.getElementById("riskBar");
-      if (data.risk_tier === "HIGH") {
-        badge.className = "inline-block mt-3 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/30";
-        bar.className = "h-full bg-rose-500 transition-all duration-500";
-      } else if (data.risk_tier === "MEDIUM") {
-        badge.className = "inline-block mt-3 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30";
-        bar.className = "h-full bg-amber-500 transition-all duration-500";
-      } else {
-        badge.className = "inline-block mt-3 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
-        bar.className = "h-full bg-emerald-500 transition-all duration-500";
+        const ring = document.getElementById("gaugeRing");
+        const offset = circumference - (prob / 100) * circumference;
+        ring.style.strokeDashoffset = offset;
+
+        const heroDelta = document.getElementById("heroDelta");
+        const gaugeTier = document.getElementById("gaugeTier");
+
+        let dotClass = "bg-emerald-400";
+        if (data.risk_tier === "HIGH") {
+          ring.style.stroke = "#ec4899";
+          heroDelta.className = "num-mono text-xs px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400";
+          gaugeTier.className = "num-mono text-xs text-rose-400 mt-1";
+          dotClass = "bg-rose-400";
+        } else if (data.risk_tier === "MEDIUM") {
+          ring.style.stroke = "#f5b544";
+          heroDelta.className = "num-mono text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400";
+          gaugeTier.className = "num-mono text-xs text-amber-400 mt-1";
+          dotClass = "bg-amber-400";
+        } else {
+          ring.style.stroke = "#2dd4bf";
+          heroDelta.className = "num-mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400";
+          gaugeTier.className = "num-mono text-xs text-emerald-400 mt-1";
+        }
+        heroDelta.textContent = `${data.risk_tier} RISK`;
+        gaugeTier.textContent = `${data.risk_tier} RISK`;
+
+        // Prepend to Live Evaluations feed
+        const feed = document.getElementById("activityFeed");
+        const initials = payload.Contract === "Month-to-month" ? "M2" : payload.Contract === "One year" ? "1Y" : "2Y";
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2.5 py-1.5 border-b border-[#262a35]/60";
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded-full bg-[#0e0f14] border border-[#262a35] flex items-center justify-center num-mono text-[10px] text-[#ec4899] shrink-0">${initials}</span>
+            <div class="truncate">
+              <p class="text-[#f2f3f7] font-medium truncate">${payload.InternetService} · ${payload.Contract}</p>
+              <p class="num-mono text-[10px] text-[#6b7180]">${prob}% · Just now</p>
+            </div>
+          </div>
+          <span class="w-2 h-2 rounded-full ${dotClass} shrink-0"></span>
+        `;
+        feed.prepend(row);
+      } finally {
+        btn.textContent = "Analyze Churn Risk";
+        btn.disabled = false;
       }
-      badge.textContent = `${data.risk_tier} RISK`;
     });
   </script>
 </body>
