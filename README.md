@@ -5,12 +5,35 @@
 **Predict subscriber churn before it happens — from Kaggle training to a live Telecom Retention Dashboard.**
 
 <p>
+  <a href="https://telcopulse-churn.onrender.com">
+    <img src="https://img.shields.io/badge/Live_Demo-Online-10B981?style=for-the-badge&logo=render&logoColor=white" />
+  </a>
+  <a href="https://github.com/arpitvaishy/telecom-churn-intelligence/blob/main/telecom-churn(1).ipynb">
+    <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white" />
+  </a>
+  <a href="#-model-benchmark">
+    <img src="https://img.shields.io/badge/LightGBM-0.85_ROC--AUC-02569B?style=for-the-badge" />
+  </a>
+  <a href="#-api-usage">
+    <img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=for-the-badge&logo=fastapi&logoColor=white" />
+  </a>
+  <a href="#-why-telcopulse">
+    <img src="https://img.shields.io/badge/SHAP-Explainable_AI-7C3AED?style=for-the-badge" />
+  </a>
+  <a href="#-quickstart">
+    <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
+  </a>
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge" />
+  </a>
+</p>
+
+<p>
   <a href="https://telcopulse-churn.onrender.com">🚀 Live Demo</a> ·
   <a href="https://github.com/arpitvaishy/telecom-churn-intelligence/blob/main/telecom-churn(1).ipynb">📓 Training Notebook</a> ·
-  <a href="#-api-usage">⚡ API Usage</a> ·
+  <a href="#-api-usage">⚡ API Docs</a> ·
   <a href="#-system-architecture">🧠 Architecture</a>
 </p>
-[🚀 Live Demo](https://telcopulse-churn.onrender.com) · [📓 Training Notebook](./telecom-churn(1).ipynb) · [⚡ API Docs](#api-usage) · [🧠 Architecture](#-system-architecture)
 
 </div>
 
@@ -113,7 +136,7 @@ docker run -p 7860:7860 telcopulse-churn
 **Endpoint:** `POST /predict`
 
 ```bash
-curl -X POST http://localhost:7860/predict \
+curl -X POST [https://telcopulse-churn.onrender.com/predict](https://telcopulse-churn.onrender.com/predict) \
   -H "Content-Type: application/json" \
   -d '{
     "Contract": "Month-to-month",
@@ -146,4 +169,4 @@ curl -X POST http://localhost:7860/predict \
 | **Explainability** | `SHAP` (`TreeExplainer`) · `Matplotlib` |
 | **Backend** | `FastAPI` · `Uvicorn` · `Pydantic` · `joblib` |
 | **Frontend** | `HTML5` · `Tailwind CSS` · `Vanilla JS` |
-| **DevOps** | `Docker` · `Render` / `Hugging Face Spaces` |
+| **DevOps** | `Docker` · `Render` |
