@@ -71,6 +71,23 @@ def predict(customer: CustomerInput):
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
+from fastapi.responses import PlainTextResponse, Response
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+def robots():
+    return "User-agent: *\nAllow: /\nSitemap: https://telcopulse-churn.onrender.com/sitemap.xml\n"
+
+@app.get("/sitemap.xml")
+def sitemap():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://telcopulse-churn.onrender.com/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>"""
+    return Response(content=xml, media_type="application/xml")
 
 @app.get("/")
 def home():
