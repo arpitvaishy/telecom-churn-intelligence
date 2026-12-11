@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TelcoPulse — Churn Intelligence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-5xl mx-auto px-6 py-10">
+    <header class="flex items-center justify-between border-b border-slate-800 pb-6 mb-8">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-widest text-indigo-400">Telecom Retention Suite</span>
+        <h1 class="text-3xl font-bold mt-1">TelcoPulse Churn Predictor</h1>
+      </div>
+      <span class="px-3 py-1 text-xs rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+        LightGBM Live
+      </span>
+    </header>
+
+    <div class="grid md:grid-cols-3 gap-8">
+      <!-- Form -->
+      <form id="churnForm" class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+        <h2 class="text-lg font-semibold text-slate-200">Subscriber Profile</h2>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Contract Type</label>
+            <select name="Contract" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+              <option>Month-to-month</option>
+              <option>One year</option>
+              <option>Two year</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Internet Service</label>
+            <select name="InternetService" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+              <option>Fiber optic</option>
+              <option>DSL</option>
+              <option>No</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Tenure (Months): <span id="tenureVal" class="text-indigo-400 font-semibold">6</span></label>
+            <input type="range" name="tenure" min="0" max="72" value="6" oninput="tenureVal.textContent=this.value" class="w-full accent-indigo-500 mt-2" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Payment Method</label>
+            <select name="PaymentMethod" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+              <option>Electronic check</option>
+              <option>Mailed check</option>
+              <option>Bank transfer (automatic)</option>
+              <option>Credit card (automatic)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Monthly Charges ($)</label>
+            <input type="number" step="0.5" name="MonthlyCharges" value="85" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Total Charges ($)</label>
+            <input type="number" step="1" name="TotalCharges" value="510" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Tech Support</label>
+            <select name="TechSupport" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+              <option>No</option>
+              <option>Yes</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Online Security</label>
+            <select name="OnlineSecurity" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+              <option>No</option>
+              <option>Yes</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 transition font-semibold py-2.5 rounded-xl text-sm">
+          Analyze Churn Risk
+        </button>
+      </form>
+
+      <!-- Result Card -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-slate-400">Predicted Risk</span>
+          <div id="probDisplay" class="text-5xl font-bold mt-2 text-slate-100">--%</div>
+          <div id="tierBadge" class="inline-block mt-3 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-400">
+            Awaiting input
+          </div>
+          <div class="w-full bg-slate-800 h-2.5 rounded-full mt-5 overflow-hidden">
+            <div id="riskBar" class="h-full bg-indigo-500 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-slate-800">
+          <span class="text-xs uppercase tracking-wider text-slate-400">Recommended Action</span>
+          <p id="actionText" class="text-sm text-slate-300 mt-2 leading-relaxed">
+            Adjust the subscriber profile and click Analyze to generate a retention recommendation.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("churnForm");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const payload = Object.fromEntries(fd.entries());
+      payload.tenure = Number(payload.tenure);
+      payload.MonthlyCharges = Number(payload.MonthlyCharges);
+      payload.TotalCharges = Number(payload.TotalCharges);
+
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      document.getElementById("probDisplay").textContent = `${data.churn_probability}%`;
+      document.getElementById("riskBar").style.width = `${data.churn_probability}%`;
+      document.getElementById("actionText").textContent = data.recommended_action;
+
+      const badge = document.getElementById("tierBadge");
+      const bar = document.getElementById("riskBar");
+      if (data.risk_tier === "HIGH") {
+        badge.className = "inline-block mt-3 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/30";
+        bar.className = "h-full bg-rose-500 transition-all duration-500";
+      } else if (data.risk_tier === "MEDIUM") {
+        badge.className = "inline-block mt-3 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30";
+        bar.className = "h-full bg-amber-500 transition-all duration-500";
+      } else {
+        badge.className = "inline-block mt-3 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+        bar.className = "h-full bg-emerald-500 transition-all duration-500";
+      }
+      badge.textContent = `${data.risk_tier} RISK`;
+    });
+  </script>
+</body>
+</html>
