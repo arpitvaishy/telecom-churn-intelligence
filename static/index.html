@@ -417,4 +417,272 @@
       <!-- (5) TALL TILE 1x2: Churn by Segment Donut -->
       <div class="bento-tile bg-[#16181f] p-5 lg:row-span-2 flex flex-col justify-between">
         <div>
-          <span class="text-sm font-bold
+          <span class="text-sm font-bold text-[#f2f3f7]">Churn share by contract</span>
+
+          <div class="relative w-40 h-40 mx-auto my-5">
+            <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#262a35" stroke-width="14" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#ec4899" stroke-width="14" stroke-dasharray="150 289" stroke-dashoffset="0" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#2dd4bf" stroke-width="14" stroke-dasharray="81 289" stroke-dashoffset="-150" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#f5b544" stroke-width="14" stroke-dasharray="38 289" stroke-dashoffset="-231" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#8b7cff" stroke-width="14" stroke-dasharray="20 289" stroke-dashoffset="-269" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span class="text-lg font-extrabold text-[#f2f3f7] num-mono">7,043</span>
+              <span class="eyebrow text-[9px]">SUBSCRIBERS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-[#a6abb8]"><span class="w-2 h-2 rounded-full bg-[#ec4899]"></span>Month-to-month</span>
+            <span class="num-mono text-[#f2f3f7]">42.7%</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-[#a6abb8]"><span class="w-2 h-2 rounded-full bg-[#2dd4bf]"></span>Fiber Optic</span>
+            <span class="num-mono text-[#f2f3f7]">41.9%</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-[#a6abb8]"><span class="w-2 h-2 rounded-full bg-[#f5b544]"></span>One Year</span>
+            <span class="num-mono text-[#f2f3f7]">11.3%</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-[#a6abb8]"><span class="w-2 h-2 rounded-full bg-[#8b7cff]"></span>Two Year</span>
+            <span class="num-mono text-[#f2f3f7]">2.8%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- (6) 1x1 GAUGE TILE: Live Churn Risk Ring -->
+      <div class="bento-tile bg-[#16181f] p-5 flex flex-col items-center justify-center text-center">
+        <div class="relative w-28 h-28">
+          <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+            <circle cx="60" cy="60" r="48" fill="none" stroke="#262a35" stroke-width="10" />
+            <circle id="gaugeRing" cx="60" cy="60" r="48" fill="none" stroke="#ec4899" stroke-width="10"
+              stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"
+              style="transition: stroke-dashoffset 0.6s ease, stroke 0.3s ease;" />
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <span id="gaugePct" class="text-xl font-extrabold text-[#f2f3f7] num-mono">0%</span>
+          </div>
+        </div>
+        <div class="eyebrow mt-3">PREDICTED CHURN RISK</div>
+        <div id="gaugeTier" class="num-mono text-xs text-[#a6abb8] mt-1">RUN ANALYSIS ABOVE</div>
+      </div>
+
+      <!-- (7) WIDE TABLE TILE 3x1: Top SHAP Churn Drivers -->
+      <div id="drivers-table" class="bento-tile bg-[#16181f] p-5 md:col-span-2 lg:col-span-3 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-sm font-bold text-[#f2f3f7]">Top SHAP churn drivers</span>
+          <a href="https://github.com/arpitvaishy/telecom-churn-intelligence" target="_blank" class="text-xs font-semibold text-[#ec4899] hover:underline">
+            View notebook
+          </a>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[520px] text-left text-xs">
+            <thead>
+              <tr class="border-b border-[#262a35] eyebrow">
+                <th class="pb-2.5 font-normal">Feature / Segment</th>
+                <th class="pb-2.5 font-normal text-right">Churn Rate</th>
+                <th class="pb-2.5 font-normal text-right">SHAP Direction</th>
+                <th class="pb-2.5 font-normal text-right">7-Day Trend</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#262a35]/60">
+              <tr class="driver-row">
+                <td class="py-2.5 num-mono text-[#f2f3f7]">Contract = Month-to-month</td>
+                <td class="py-2.5 num-mono text-right text-[#a6abb8]">42.7%</td>
+                <td class="py-2.5 num-mono text-right text-rose-400">+High Risk</td>
+                <td class="py-2.5">
+                  <svg viewBox="0 0 64 18" class="w-16 h-4 ml-auto"><polyline fill="none" stroke="#fb7185" stroke-width="1.8" points="0,14 14,12 28,13 42,7 64,3"/></svg>
+                </td>
+              </tr>
+              <tr class="driver-row">
+                <td class="py-2.5 num-mono text-[#f2f3f7]">InternetService = Fiber optic</td>
+                <td class="py-2.5 num-mono text-right text-[#a6abb8]">41.9%</td>
+                <td class="py-2.5 num-mono text-right text-rose-400">+High Risk</td>
+                <td class="py-2.5">
+                  <svg viewBox="0 0 64 18" class="w-16 h-4 ml-auto"><polyline fill="none" stroke="#fb7185" stroke-width="1.8" points="0,13 18,10 34,11 48,6 64,4"/></svg>
+                </td>
+              </tr>
+              <tr class="driver-row">
+                <td class="py-2.5 num-mono text-[#f2f3f7]">tenure &lt;= 12 months</td>
+                <td class="py-2.5 num-mono text-right text-[#a6abb8]">47.4%</td>
+                <td class="py-2.5 num-mono text-right text-rose-400">+High Risk</td>
+                <td class="py-2.5">
+                  <svg viewBox="0 0 64 18" class="w-16 h-4 ml-auto"><polyline fill="none" stroke="#fb7185" stroke-width="1.8" points="0,15 16,11 32,9 48,7 64,3"/></svg>
+                </td>
+              </tr>
+              <tr class="driver-row">
+                <td class="py-2.5 num-mono text-[#f2f3f7]">TechSupport = Yes</td>
+                <td class="py-2.5 num-mono text-right text-[#a6abb8]">15.2%</td>
+                <td class="py-2.5 num-mono text-right text-emerald-400">-Protective</td>
+                <td class="py-2.5">
+                  <svg viewBox="0 0 64 18" class="w-16 h-4 ml-auto"><polyline fill="none" stroke="#34d399" stroke-width="1.8" points="0,4 16,6 32,10 48,13 64,15"/></svg>
+                </td>
+              </tr>
+              <tr class="driver-row">
+                <td class="py-2.5 num-mono text-[#f2f3f7]">Contract = Two year</td>
+                <td class="py-2.5 num-mono text-right text-[#a6abb8]">2.8%</td>
+                <td class="py-2.5 num-mono text-right text-emerald-400">-Protective</td>
+                <td class="py-2.5">
+                  <svg viewBox="0 0 64 18" class="w-16 h-4 ml-auto"><polyline fill="none" stroke="#34d399" stroke-width="1.8" points="0,5 16,8 32,11 48,14 64,16"/></svg>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("churnForm");
+    const circumference = 2 * Math.PI * 48;
+    const menuIds = ["datasetMenu", "alertsMenu", "profileMenu"];
+
+    function toggleMenu(id, event) {
+      event.stopPropagation();
+      menuIds.forEach(m => {
+        if (m !== id) document.getElementById(m).classList.add("hidden");
+      });
+      document.getElementById(id).classList.toggle("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      menuIds.forEach(m => {
+        const el = document.getElementById(m);
+        if (el && !el.contains(e.target)) el.classList.add("hidden");
+      });
+    });
+
+    function copyEndpoint() {
+      navigator.clipboard.writeText(`${window.location.origin}/predict`);
+      document.getElementById("copyText").textContent = "Copied!";
+      setTimeout(() => document.getElementById("copyText").textContent = "Copy /predict API URL", 1500);
+    }
+
+    // Press '/' to focus global search
+    const searchInput = document.getElementById("globalSearch");
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    // Live filter on feed & SHAP table
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.toLowerCase().trim();
+      document.querySelectorAll(".feed-row, .driver-row").forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+      });
+    });
+
+    function applyPreset(type, btn) {
+      document.querySelectorAll(".preset-btn").forEach(b => {
+        b.className = "preset-btn px-3 py-1 rounded-full text-[#a6abb8] hover:text-[#f2f3f7]";
+      });
+      if (btn) btn.className = "preset-btn px-3 py-1 rounded-full bg-[#0e0f14] text-[#f2f3f7] font-semibold";
+
+      const presets = {
+        high:   { Contract: "Month-to-month", InternetService: "Fiber optic", tenure: 3,  PaymentMethod: "Electronic check",        MonthlyCharges: 95, TotalCharges: 285,  TechSupport: "No",  OnlineSecurity: "No" },
+        medium: { Contract: "One year",       InternetService: "Fiber optic", tenure: 18, PaymentMethod: "Mailed check",            MonthlyCharges: 75, TotalCharges: 1350, TechSupport: "No",  OnlineSecurity: "Yes" },
+        low:    { Contract: "Two year",       InternetService: "DSL",         tenure: 54, PaymentMethod: "Credit card (automatic)", MonthlyCharges: 55, TotalCharges: 2970, TechSupport: "Yes", OnlineSecurity: "Yes" }
+      };
+      const p = presets[type];
+      Object.keys(p).forEach(k => {
+        if (form.elements[k]) form.elements[k].value = p[k];
+      });
+      document.getElementById("tenureVal").textContent = p.tenure;
+      form.requestSubmit();
+    }
+
+    function resetForm() {
+      applyPreset("high", document.querySelector(".preset-btn"));
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.textContent = "Scoring...";
+      btn.disabled = true;
+
+      const fd = new FormData(form);
+      const payload = Object.fromEntries(fd.entries());
+      payload.tenure = Number(payload.tenure);
+      payload.MonthlyCharges = Number(payload.MonthlyCharges);
+      payload.TotalCharges = Number(payload.TotalCharges);
+
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        const prob = data.churn_probability;
+
+        document.getElementById("heroProb").textContent = `${prob}%`;
+        document.getElementById("gaugePct").textContent = `${prob}%`;
+        document.getElementById("actionText").textContent = data.recommended_action;
+
+        const ring = document.getElementById("gaugeRing");
+        ring.style.strokeDashoffset = circumference - (prob / 100) * circumference;
+
+        const heroDelta = document.getElementById("heroDelta");
+        const gaugeTier = document.getElementById("gaugeTier");
+
+        let dotClass = "bg-emerald-400";
+        if (data.risk_tier === "HIGH") {
+          ring.style.stroke = "#ec4899";
+          heroDelta.className = "num-mono text-xs px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400";
+          gaugeTier.className = "num-mono text-xs text-rose-400 mt-1";
+          dotClass = "bg-rose-400";
+
+          // Add alert to bell dropdown
+          const alertsList = document.getElementById("alertsList");
+          const alertEl = document.createElement("div");
+          alertEl.className = "p-2 rounded-xl bg-[#0e0f14] border border-rose-500/30";
+          alertEl.innerHTML = `<p class="text-[#f2f3f7] font-medium">High Risk Scored (${prob}%)</p><p class="num-mono text-[10px] text-[#6b7180] mt-0.5">${payload.InternetService} · ${payload.Contract}</p>`;
+          alertsList.prepend(alertEl);
+          document.getElementById("bellDot").classList.remove("hidden");
+        } else if (data.risk_tier === "MEDIUM") {
+          ring.style.stroke = "#f5b544";
+          heroDelta.className = "num-mono text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400";
+          gaugeTier.className = "num-mono text-xs text-amber-400 mt-1";
+          dotClass = "bg-amber-400";
+        } else {
+          ring.style.stroke = "#2dd4bf";
+          heroDelta.className = "num-mono text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400";
+          gaugeTier.className = "num-mono text-xs text-emerald-400 mt-1";
+        }
+        heroDelta.textContent = `${data.risk_tier} RISK`;
+        gaugeTier.textContent = `${data.risk_tier} RISK`;
+
+        const feed = document.getElementById("activityFeed");
+        const initials = payload.Contract === "Month-to-month" ? "M2" : payload.Contract === "One year" ? "1Y" : "2Y";
+        const row = document.createElement("div");
+        row.className = "feed-row flex items-center justify-between gap-2.5 py-1.5 border-b border-[#262a35]/60";
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded-full bg-[#0e0f14] border border-[#262a35] flex items-center justify-center num-mono text-[10px] text-[#ec4899] shrink-0">${initials}</span>
+            <div class="truncate">
+              <p class="text-[#f2f3f7] font-medium truncate">${payload.InternetService} · ${payload.Contract}</p>
+              <p class="num-mono text-[10px] text-[#6b7180]">${prob}% · Just now</p>
+            </div>
+          </div>
+          <span class="w-2 h-2 rounded-full ${dotClass} shrink-0"></span>
+        `;
+        feed.prepend(row);
+      } finally {
+        btn.textContent = "Analyze Churn Risk";
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
