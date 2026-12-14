@@ -1,0 +1,14 @@
+{
+  "dataset_rows": 7043,
+  "churn_rate": 0.2654,
+  "holdout": {
+    "logistic_regression_roc_auc": 0.8419,
+    "logistic_regression_pr_auc": 0.6354,
+    "lightgbm_roc_auc": 0.8323,
+    "lightgbm_pr_auc": 0.6354,
+    "lightgbm_f1_at_0.50": 0.6093
+  },
+  "lightgbm_cv_roc_auc_mean": 0.831,
+  "lightgbm_cv_roc_auc_std": 0.0085,
+  "note": "From telecom-churn.ipynb outputs; regenerate with `python train.py`, which also reports metrics at the deployed 0.60 threshold. class_weight='balanced' shifts probabilities upward; treat the served score as a ranking/risk score, not a calibrated probability."
+}
