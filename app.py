@@ -1,34 +1,131 @@
-from fastapi import FastAPI
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+"""TelcoPulse churn-risk API.
+
+Serves a trained scikit-learn/LightGBM pipeline (``lgbm_churn.pkl``) behind a
+small FastAPI app plus the static retention dashboard.
+
+Note on the score: the model was trained with ``class_weight="balanced"``,
+which shifts predicted probabilities upward. The returned
+``churn_probability`` is therefore best read as a risk score for ranking and
+tiering customers, not as a calibrated probability. See README.md.
+"""
+
+import logging
+import os
+from pathlib import Path
+from typing import Literal
+
 import joblib
 import pandas as pd
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, PlainTextResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, model_validator
 
-app = FastAPI(title="TelcoPulse Churn Intelligence")
-model = joblib.load("lgbm_churn.pkl")
+logger = logging.getLogger(__name__)
+
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = Path(os.environ.get("MODEL_PATH", BASE_DIR / "lgbm_churn.pkl"))
+STATIC_DIR = BASE_DIR / "static"
+SITE_URL = os.environ.get("SITE_URL", "https://telcopulse-churn.onrender.com")
+
+YesNo = Literal["Yes", "No"]
+YesNoNoService = Literal["Yes", "No", "No internet service"]
+YesNoNoPhone = Literal["Yes", "No", "No phone service"]
+
+
+def _load_model():
+    if not MODEL_PATH.exists():
+        raise RuntimeError(
+            f"Model file not found at {MODEL_PATH}. "
+            "Run `python train.py` to regenerate it."
+        )
+    try:
+        return joblib.load(MODEL_PATH)
+    except Exception as exc:  # corrupt file / version mismatch
+        raise RuntimeError(
+            f"Could not load model from {MODEL_PATH}: {exc}. "
+            "Check that scikit-learn/lightgbm versions match requirements.txt, "
+            "or regenerate with `python train.py`."
+        ) from exc
+
+
+model = _load_model()
+
+app = FastAPI(title="TelcoPulse Churn Intelligence", version="1.1.0")
 
 
 class CustomerInput(BaseModel):
-    gender: str = "Female"
-    SeniorCitizen: int = 0
-    Partner: str = "No"
-    Dependents: str = "No"
-    tenure: int = 6
-    PhoneService: str = "Yes"
-    MultipleLines: str = "No"
-    InternetService: str = "Fiber optic"
-    OnlineSecurity: str = "No"
-    OnlineBackup: str = "No"
-    DeviceProtection: str = "No"
-    TechSupport: str = "No"
-    StreamingTV: str = "No"
-    StreamingMovies: str = "No"
-    Contract: str = "Month-to-month"
-    PaperlessBilling: str = "Yes"
-    PaymentMethod: str = "Electronic check"
-    MonthlyCharges: float = 85.0
-    TotalCharges: float = 510.0
+    """One subscriber profile. All fields are required: silently defaulting
+    missing fields would score an invented customer instead of the real one.
+    """
+
+    gender: Literal["Female", "Male"]
+    SeniorCitizen: Literal[0, 1]
+    Partner: YesNo
+    Dependents: YesNo
+    tenure: int = Field(ge=0, le=600, description="Months with the provider")
+    PhoneService: YesNo
+    MultipleLines: YesNoNoPhone
+    InternetService: Literal["DSL", "Fiber optic", "No"]
+    OnlineSecurity: YesNoNoService
+    OnlineBackup: YesNoNoService
+    DeviceProtection: YesNoNoService
+    TechSupport: YesNoNoService
+    StreamingTV: YesNoNoService
+    StreamingMovies: YesNoNoService
+    Contract: Literal["Month-to-month", "One year", "Two year"]
+    PaperlessBilling: YesNo
+    PaymentMethod: Literal[
+        "Electronic check",
+        "Mailed check",
+        "Bank transfer (automatic)",
+        "Credit card (automatic)",
+    ]
+    MonthlyCharges: float = Field(ge=0, le=10_000)
+    TotalCharges: float = Field(ge=0, le=1_000_000)
+
+    @model_validator(mode="after")
+    def _check_consistency(self):
+        internet_addons = [
+            self.OnlineSecurity,
+            self.OnlineBackup,
+            self.DeviceProtection,
+            self.TechSupport,
+            self.StreamingTV,
+            self.StreamingMovies,
+        ]
+        if self.InternetService == "No" and any(
+            v != "No internet service" for v in internet_addons
+        ):
+            raise ValueError(
+                "Internet add-ons must be 'No internet service' when "
+                "InternetService is 'No'."
+            )
+        if self.InternetService != "No" and any(
+            v == "No internet service" for v in internet_addons
+        ):
+            raise ValueError(
+                "Internet add-ons cannot be 'No internet service' when the "
+                "customer has internet service."
+            )
+        if self.PhoneService == "No" and self.MultipleLines != "No phone service":
+            raise ValueError(
+                "MultipleLines must be 'No phone service' when PhoneService is 'No'."
+            )
+        if self.PhoneService == "Yes" and self.MultipleLines == "No phone service":
+            raise ValueError(
+                "MultipleLines cannot be 'No phone service' when the customer "
+                "has phone service."
+            )
+        return self
+
+
+class PredictionResponse(BaseModel):
+    churn_probability: float = Field(
+        description="Risk score 0-100. Not a calibrated probability; see README."
+    )
+    risk_tier: Literal["LOW", "MEDIUM", "HIGH"]
+    recommended_action: str
 
 
 def bucket_tenure(t: int) -> str:
@@ -41,54 +138,80 @@ def bucket_tenure(t: int) -> str:
     return "4yr+"
 
 
-@app.post("/predict")
-def predict(customer: CustomerInput):
+SERVICE_COLS = [
+    "OnlineSecurity",
+    "OnlineBackup",
+    "DeviceProtection",
+    "TechSupport",
+    "StreamingTV",
+    "StreamingMovies",
+]
+
+
+def build_features(customer: CustomerInput) -> pd.DataFrame:
+    """Feature engineering. Must stay identical to train.py / the notebook."""
     data = customer.model_dump()
-    service_cols = [
-        "OnlineSecurity", "OnlineBackup", "DeviceProtection",
-        "TechSupport", "StreamingTV", "StreamingMovies",
-    ]
     data["avg_monthly_spend"] = data["TotalCharges"] / max(data["tenure"], 1)
     data["tenure_bucket"] = bucket_tenure(data["tenure"])
-    data["num_services"] = sum(1 for c in service_cols if data[c] == "Yes")
+    data["num_services"] = sum(1 for c in SERVICE_COLS if data[c] == "Yes")
+    return pd.DataFrame([data])
 
-    df = pd.DataFrame([data])
-    proba = float(model.predict_proba(df)[0, 1])
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "model_loaded": model is not None}
+
+
+@app.post("/predict", response_model=PredictionResponse)
+def predict(customer: CustomerInput):
+    df = build_features(customer)
+    try:
+        proba = float(model.predict_proba(df)[0, 1])
+    except Exception:
+        logger.exception("Prediction failed")
+        raise HTTPException(status_code=500, detail="Prediction failed.")
 
     if proba >= 0.60:
-        tier, action = "HIGH", "Offer 20% 12-month loyalty discount + free Tech Support upgrade."
+        tier, action = (
+            "HIGH",
+            "Offer 20% 12-month loyalty discount + free Tech Support upgrade.",
+        )
     elif proba >= 0.30:
-        tier, action = "MEDIUM", "Enroll in Auto-Pay credit ($5/mo) and schedule proactive check-in."
+        tier, action = (
+            "MEDIUM",
+            "Enroll in Auto-Pay credit ($5/mo) and schedule proactive check-in.",
+        )
     else:
         tier, action = "LOW", "Healthy account. Eligible for add-on bundle upsell."
 
-    return {
-        "churn_probability": round(proba * 100, 1),
-        "risk_tier": tier,
-        "recommended_action": action,
-    }
+    return PredictionResponse(
+        churn_probability=round(proba * 100, 1),
+        risk_tier=tier,
+        recommended_action=action,
+    )
 
-
-app.mount("/static", StaticFiles(directory="static"), name="static")
-
-from fastapi.responses import PlainTextResponse, Response
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
 def robots():
-    return "User-agent: *\nAllow: /\nSitemap: https://telcopulse-churn.onrender.com/sitemap.xml\n"
+    return f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"
+
 
 @app.get("/sitemap.xml")
 def sitemap():
-    xml = """<?xml version="1.0" encoding="UTF-8"?>
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://telcopulse-churn.onrender.com/</loc>
+    <loc>{SITE_URL}/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 </urlset>"""
     return Response(content=xml, media_type="application/xml")
 
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
 @app.get("/")
 def home():
-    return FileResponse("static/index.html")
+    return FileResponse(STATIC_DIR / "index.html")
