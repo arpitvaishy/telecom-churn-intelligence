@@ -567,6 +567,13 @@
       });
     });
 
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
     function copyEndpoint() {
       navigator.clipboard.writeText(`${window.location.origin}/predict`);
       document.getElementById("copyText").textContent = "Copied!";
@@ -620,10 +627,25 @@
       btn.disabled = true;
 
       const fd = new FormData(form);
-      const payload = Object.fromEntries(fd.entries());
+      // The dashboard exposes the highest-signal fields; the API requires a
+      // complete profile, so the remaining fields are sent explicitly here
+      // instead of being silently defaulted server-side.
+      const payload = {
+        gender: "Female", SeniorCitizen: 0, Partner: "No", Dependents: "No",
+        PhoneService: "Yes", MultipleLines: "No",
+        OnlineBackup: "No", DeviceProtection: "No",
+        StreamingTV: "No", StreamingMovies: "No",
+        PaperlessBilling: "Yes",
+        ...Object.fromEntries(fd.entries()),
+      };
       payload.tenure = Number(payload.tenure);
       payload.MonthlyCharges = Number(payload.MonthlyCharges);
       payload.TotalCharges = Number(payload.TotalCharges);
+      // Keep add-on fields consistent with the chosen internet service,
+      // matching the API's validation rules.
+      if (payload.InternetService === "No") {
+        for (const k of ["OnlineSecurity","OnlineBackup","DeviceProtection","TechSupport","StreamingTV","StreamingMovies"]) payload[k] = "No internet service";
+      }
 
       try {
         const res = await fetch("/predict", {
@@ -631,7 +653,10 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail ? JSON.stringify(data.detail) : `Request failed (${res.status})`);
+        }
         const prob = data.churn_probability;
 
         document.getElementById("heroProb").textContent = `${prob}%`;
@@ -655,7 +680,7 @@
           const alertsList = document.getElementById("alertsList");
           const alertEl = document.createElement("div");
           alertEl.className = "p-2 rounded-xl bg-[#0e0f14] border border-rose-500/30";
-          alertEl.innerHTML = `<p class="text-[#f2f3f7] font-medium">High Risk Scored (${prob}%)</p><p class="num-mono text-[10px] text-[#6b7180] mt-0.5">${payload.InternetService} · ${payload.Contract}</p>`;
+          alertEl.innerHTML = `<p class="text-[#f2f3f7] font-medium">High Risk Scored (${prob}%)</p><p class="num-mono text-[10px] text-[#6b7180] mt-0.5">${escapeHtml(payload.InternetService)} · ${escapeHtml(payload.Contract)}</p>`;
           alertsList.prepend(alertEl);
           document.getElementById("bellDot").classList.remove("hidden");
         } else if (data.risk_tier === "MEDIUM") {
@@ -679,13 +704,18 @@
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-7 h-7 rounded-full bg-[#0e0f14] border border-[#262a35] flex items-center justify-center num-mono text-[10px] text-[#ec4899] shrink-0">${initials}</span>
             <div class="truncate">
-              <p class="text-[#f2f3f7] font-medium truncate">${payload.InternetService} · ${payload.Contract}</p>
+              <p class="text-[#f2f3f7] font-medium truncate">${escapeHtml(payload.InternetService)} · ${escapeHtml(payload.Contract)}</p>
               <p class="num-mono text-[10px] text-[#6b7180]">${prob}% · Just now</p>
             </div>
           </div>
           <span class="w-2 h-2 rounded-full ${dotClass} shrink-0"></span>
         `;
         feed.prepend(row);
+      } catch (err) {
+        document.getElementById("actionText").textContent =
+          "Could not score this customer: " + err.message;
+        document.getElementById("heroProb").textContent = "--";
+        document.getElementById("gaugePct").textContent = "--";
       } finally {
         btn.textContent = "Analyze Churn Risk";
         btn.disabled = false;
